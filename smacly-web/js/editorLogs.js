@@ -445,7 +445,9 @@ class LogEventBlockly {
   * Descripción: Creación del log que registra el movimiento que se ha realizado sobre un bloque o conjunto de estos
   */
   function eventMoveBlock(e,log){
-    log.typeBlock = workspace.getBlockById(log.idBlock).type;
+    // CEP4Fun: the block no longer exists when the move comes from deleting it
+    var movedBlock = workspace.getBlockById(log.idBlock);
+    log.typeBlock = movedBlock ? movedBlock.type : null;
     if(e.oldInputName != "" && e.oldInputName != null){
       log.typeBlock = e.oldInputName;
       log.action = "move:" + log.typeBlock;     
