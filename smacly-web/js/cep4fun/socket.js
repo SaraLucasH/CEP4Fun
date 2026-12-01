@@ -1,5 +1,11 @@
 var socket = io();
 
+// El servidor solo envia puntos y avisos a la sesion que los provoca
+function joinSession() {
+    if (typeof idSession !== 'undefined') socket.emit('join', idSession);
+}
+socket.on('connect', joinSession);
+
 socket.on('Points', (newPoints) => {
     console.log('Points received: ' + newPoints);
     var points = parseInt(document.getElementById('points').innerHTML);

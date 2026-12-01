@@ -45,6 +45,8 @@ function buildhttpRequest(httpMethod, path, topic, jsonFile){
       return xhr.response;
     }
   };
+  // idSession cambia al limpiar el workspace: unirse a la sala antes de cada envio
+  if (typeof joinSession === 'function') joinSession();
   console.log(topic +' sent');
   xhr.send(postData);
 }

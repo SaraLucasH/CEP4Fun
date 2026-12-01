@@ -167,7 +167,7 @@
         "url": "http://localhost:3000/validation-prg001",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ {\"Response\": \"1\"} }}",
+        "jsonBody": "={{ {\"Response\": \"1\", \"idSession\": $json.idSession} }}",
         "options": {}
       },
       "id": "a847864e-0925-4e5c-9d10-dcd2de31c7c2",
@@ -181,7 +181,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Cada /events-log, de cualquier topic, reinicia el contador de inactividad de 2 min\nconst data = $getWorkflowStaticData('global');\ndata.lastEventAt = Date.now();\ndata.prg001AlreadyFired = false;\nreturn $input.all();"
+        "jsCode": "// Cada /events-log, de cualquier topic, reinicia el contador de inactividad de 2 min de su sesion\nconst data = $getWorkflowStaticData('global');\ndata.sessions = data.sessions || {};\nfor (const item of $input.all()) {\n  const payload = [].concat((item.json.body || item.json).payload || [])[0];\n  if (payload && payload.idSession) data.sessions[payload.idSession] = { lastEventAt: Date.now(), fired: false };\n}\nreturn $input.all();"
       },
       "id": "b2197cba-43da-49f7-a9f7-3a33b2be7e38",
       "name": "Raise PRG001",
@@ -194,7 +194,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const data = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst last = data.lastEventAt || now; \nconst idleMs = now - last;\nconst TWO_MINUTES = 2 * 60 * 1000;\nlet fire = false;\nif (idleMs >= TWO_MINUTES && !data.prg001AlreadyFired) {\n  fire = true;\n  data.prg001AlreadyFired = true; //Dont repeat. Fixing bug from node-red\n}\nreturn [{ json: { fire, idleMs } }];"
+        "jsCode": "const data = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst TWO_MINUTES = 2 * 60 * 1000;\nconst ONE_DAY = 24 * 60 * 60 * 1000;\nconst idle = [];\nfor (const [idSession, session] of Object.entries(data.sessions || {})) {\n  const idleMs = now - session.lastEventAt;\n  if (idleMs >= ONE_DAY) {\n    delete data.sessions[idSession];\n  } else if (idleMs >= TWO_MINUTES && !session.fired) {\n    session.fired = true; //Dont repeat. Fixing bug from node-red\n    idle.push({ json: { fire: true, idSession, idleMs } });\n  }\n}\nreturn idle.length ? idle : [{ json: { fire: false } }];"
       },
       "id": "86269018-d64f-4fe4-8ff2-a900d5f78176",
       "name": "Check inactivity - 2 min",

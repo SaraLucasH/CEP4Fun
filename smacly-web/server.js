@@ -34,6 +34,17 @@ app.use('/webhook', (req, res) => {
 });
 const io = socketIo(server);
 
+// Cada pestaña del editor se une a la sala de su idSession (socket.js). Los puntos
+// y avisos de un evento solo llegan a quien lo ha provocado.
+io.on('connection', (socket) => {
+  socket.on('join', (sessionId) => {
+    if (typeof sessionId === 'string' && sessionId) socket.join('session:' + sessionId);
+  });
+});
+
+// Sin sessionId no se emite a nadie: io.to() con una sala vacia no llega a ningun cliente.
+const toSession = (sessionId) => io.to('session:' + sessionId);
+
 
 const { Kafka } = require('kafkajs');
 
@@ -84,11 +95,11 @@ const FLINK_BROKEN_RESULTS = new Set(['BROKEN_FIRST_TIME', 'WORKING_TO_BROKEN'])
 
 function emitFlinkToast(result, type, message, params) {
   if (!FLINK_BROKEN_RESULTS.has(result.result)) return;
-  io.emit('Toasts', params ? { type, message, params } : { type, message });
+  toSession(result.sessionId).emit('Toasts', params ? { type, message, params } : { type, message });
 }
 
 function SyeDuplicatedItem_FlinkResult(result, entityType) {
-  io.emit('Points', result.points);
+  toSession(result.sessionId).emit('Points', result.points);
   emitFlinkToast(result, 'Warning', 'toasts.sye_duplicateItem', { name: result.param1, type: entityType });
 }
 
@@ -97,82 +108,82 @@ function SyeDuplicatedItem_FlinkResult(result, entityType) {
 // straight from Flink's scoring (ScoringRuleFunction), never recomputed here.
 const FLINK_TOPIC_HANDLERS = {
   DEP001: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.dep001_deprecatedCompiler');
   },
   NTD002: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Info', 'toasts.ntd002_tooManyPublicFunctions');
   },
   NTD003: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Error', 'toasts.ntd003_interfaceInheritance');
   },
   NTD004: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Error', 'toasts.ntd004_abstractInheritance');
   },
   SCE003: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce003_missingModifiers', { name: result.param1 });
   },
   SYE002: (result) => SyeDuplicatedItem_FlinkResult(result, 'interface'),
   SYE003: (result) => SyeDuplicatedItem_FlinkResult(result, 'library'),
   SYE004: (result) => SyeDuplicatedItem_FlinkResult(result, 'contract'),
   NTD001: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.ntd001_varWithoutValue', { name: result.param1 });
   },
   SYE001: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Error', 'toasts.sye001_invalidCompiler');
   },
   PRG002: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Info', 'toasts.prg002_compilerNotDefined');
   },
   PRG003: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.prg003_functionWithoutBody', { name: result.param1 });
   },
   PRG004: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.prg004_modifierWithoutBody', { name: result.param1 });
   },
   SCE002: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce002_missingErrorHandling', { name: result.param1 });
   },
   SCE005: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce005_compilerTooLow');
   },
   SCE006: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce006_useSafeMath');
   },
   NTD005: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.ntd005_callInLoop', { name: result.param1 });
   },
   NTD006: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.ntd006_unboundedLoop', { name: result.param1 });
   },
   NTD007: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.ntd007_blockValues', { name: result.param1 });
   },
   SCE007: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Error', 'toasts.sce007_reentrancy', { name: result.param1 });
   },
   SCE008: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce008_uncheckedCall', { name: result.param1 });
   },
   SCE009: (result) => {
-    io.emit('Points', result.points);
+    toSession(result.sessionId).emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce009_txOrigin', { name: result.param1 });
   },
 };
@@ -201,9 +212,9 @@ async function startFlinkResultsBridge() {
           handler(result);
         } else {
           // Fallback for a topic not migrated to a dedicated handler yet.
-          io.emit('Points', result.points);
+          toSession(result.sessionId).emit('Points', result.points);
           if (result.points < 0) {
-            io.emit('Toasts', {
+            toSession(result.sessionId).emit('Toasts', {
               type: 'Warning',
               message: `Flink: ${result.topic} (${result.result})`
             });
@@ -615,7 +626,7 @@ function Ntd004_PostProcess(jsonObj) {
 app.post('/validation-prg001', (req, res) => {
   var postBody = req.body;
   if (postBody.Response == '1') {
-    io.emit('Toasts', {
+    toSession(postBody.idSession).emit('Toasts', {
       type: 'Info',
       message: 'toasts.prg001_areYouThere'
     });
