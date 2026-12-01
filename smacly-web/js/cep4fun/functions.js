@@ -384,6 +384,7 @@ function sce002Listener(e) {
     }
 }
 
+// SCE005: correcto solo si la version declarada exige al menos la 0.8.0 (comprobacion de overflow)
 function sce005Listener(e) {
     if (e == null) return;
     var block = null;
@@ -396,69 +397,41 @@ function sce005Listener(e) {
 
     if (block == null) return;
 
-    var parentBlock = findParentByType(block, "casting_expression");
-    if (parentBlock != null && parentBlock != undefined && parentBlock.type == "casting_expression") {
+    var casts = [];
+    if (block.type == "version") {
+        // Cambiar la version reevalua todas las conversiones del mismo fichero
+        var file = findParentByType(block, "file");
+        casts = workspace.getBlocksByType("casting_expression").filter(function (cast) {
+            return file != null && findParentByType(cast, "file") === file;
+        });
+    } else {
+        var cast = block.type == "casting_expression" ? block : findParentByType(block, "casting_expression");
+        if (cast != null) casts = [cast];
+    }
 
-        var logEvento = new LogEventSce005(parentBlock);
-        var fileBlock = findParentByType(block, "file");
-        if (fileBlock != null && fileBlock != undefined) {
-            var parentBlockFromCast = getBlockOwnElements(fileBlock, ["version"])[0];
-
-            if (parentBlockFromCast != null && parentBlockFromCast != undefined) {
-                if (blockVersionIsOkCompareTo(parentBlockFromCast, 0, 8, 1)) {
-                    logEvento.State = 0;
-                }
+    casts.forEach(function (cast) {
+        var logEvento = new LogEventSce005(cast);
+        var fileBlock = findParentByType(cast, "file");
+        if (fileBlock != null) {
+            var versionBlock = getBlockOwnElements(fileBlock, ["version"])[0];
+            if (versionBlock != null && versionRequiresAtLeast(versionBlock, [0, 8, 0])) {
+                logEvento.State = 0;
             }
         }
         sendPostSce005(logEvento);
-    }
+    });
 }
 
-function blockVersionIsOkCompareTo(block, versionToValidate1, versionToValidate2, versionToValidate3) {
-    var userVersion = [versionToValidate1, versionToValidate2, versionToValidate3];
-
-    var symbolversion = block.getFieldValue("symbolversion");
-    var value1version = block.getFieldValue("value1version");
-    var value2version = block.getFieldValue("value2version");
-    var value3version = block.getFieldValue("value3version");
-    var symbolcomparation = block.getFieldValue("symbolcomparation");
-    var value1versionoptional = block.getFieldValue("value1versionoptional");
-    var value2versionoptional = block.getFieldValue("value2versionoptional");
-    var value3versionoptional = block.getFieldValue("value3versionoptional");
-
-    var versionMain = [
-        parseInt(value1version || 0, 10),
-        parseInt(value2version || 0, 10),
-        parseInt(value3version || 0, 10)
-    ];
-
-    var hasLowerBound = (
-        block.getFieldValue("value1version") != 0 ||
-        block.getFieldValue("value2version") != 0 ||
-        block.getFieldValue("value3version") != 0
-    );
-
-    var hasUpperBound = symbolcomparation && (
-        block.getFieldValue("value1versionoptional") != 0 ||
-        block.getFieldValue("value2versionoptional") != 0 ||
-        block.getFieldValue("value3versionoptional") != 0
-    );
-
-    var versionOptional = hasUpperBound ? [
-        parseInt(value1versionoptional || 0, 10),
-        parseInt(value2versionoptional || 0, 10),
-        parseInt(value3versionoptional || 0, 10)
-    ] : null;
-
-    var minimunVersionOk = !hasUpperBound && !hasLowerBound ? false : evaluateComparison(userVersion, versionMain, symbolversion);
-    var maxVersionOk = hasUpperBound ? evaluateComparison(userVersion, versionOptional, symbolcomparation) : true;
-
-    //Version to validate is inside range
-    if (minimunVersionOk && maxVersionOk) {
-        return true;
-    } else {
-        return false;
-    }
+// True si alguna de las dos restricciones es un limite inferior (> o >=) no menor que "minimum"
+function versionRequiresAtLeast(block, minimum) {
+    return [["symbolversion", ""], ["symbolcomparation", "optional"]].some(function (constraint) {
+        var symbol = block.getFieldValue(constraint[0]);
+        if (symbol != "greater" && symbol != "greater_equal") return false;
+        var version = ["value1version", "value2version", "value3version"].map(function (field) {
+            return parseInt(block.getFieldValue(field + constraint[1]) || 0, 10);
+        });
+        return compareVersions(version, minimum) >= 0;
+    });
 }
 
 function compareVersions(v1, v2) {
@@ -469,17 +442,6 @@ function compareVersions(v1, v2) {
         if (num1 < num2) return -1;
     }
     return 0;
-}
-
-function evaluateComparison(versionMain, versionOptional, operator) {
-    const result = compareVersions(versionMain, versionOptional);
-    switch (operator) {
-        case "greater": return result > 0;
-        case "greater_equal": return result >= 0;
-        case "less": return result < 0;
-        case "less_equal": return result <= 0;
-        default: throw new Error("Operador no válido: " + operator);
-    }
 }
 
 function sce006Listener(e) {
