@@ -133,18 +133,6 @@ class LogEventSce003 {
     }
 }
 
-class LogEventNtd003 {
-    constructor(e, timestamp, parentBlock) {
-        this.timestamp = timestamp;
-        this.idSession = idSession;
-        this.name = e.getFieldValue("name");
-        this.values_visibility = e.getFieldValue("values_visibility");
-        this.values_inputmodifier = e.getFieldValue("values_inputmodifier");
-        this.parent = parentBlock;
-        this.blockId = e.id;
-    }
-}
-
 class LogEventSyeEventDuplicated {
     constructor(e, timestamp) {
         this.timestamp = timestamp;

@@ -1,12 +1,10 @@
 package com.cep4fun.flink.model;
 
 /**
- * Raw signal: "this block declares that entity NAME inherits from PARENT".
- * One block = one inheritance edge; an entity can gain, lose or change edges
- * as the student edits the diagram. Shared detector input for NTD003
- * (interface inheritance) and NTD004 (abstract contract inheritance) - same
- * "exactly one parent, and it must not be the forbidden kind" rule, applied
- * to two different kinds of declared entity.
+ * Raw signal about one inheriting contract, shared detector input for NTD003
+ * (interface inheritance) and NTD004 (abstract contract inheritance).
+ * "parent" is the role of the entry: "relation" (header, blockId = contract),
+ * "required" (function NAME must be implemented) or "implemented".
  */
 public class RawInheritanceEvent {
     public String timestamp;
@@ -14,6 +12,8 @@ public class RawInheritanceEvent {
     public String blockId;
     public String name;
     public String parent;
+    /** True on the last entry of a batch. */
+    public Boolean last;
 
     public RawInheritanceEvent() {
     }

@@ -397,7 +397,7 @@ const RAW_EVENT_MAPPERS = {
   sye004: (b) => ({ timestamp: b.timestamp, sessionId: b.idSession, blockId: b.blockId, name: b.name }),
 };
 
-const DUPLICATE_TOPICS = new Set(['sye002', 'sye003', 'sye004']);
+const BATCH_TOPICS = new Set(['sye002', 'sye003', 'sye004', 'ntd003', 'ntd004']);
 
 const PASSTHROUGH_EVENTS =new Set([
   'ntd001', 'sye001', 'prg002', 'prg003', 'prg004', 'sce002', 'sce005', 'sce006',
@@ -419,8 +419,8 @@ app.post('/flink-ingest/:topic', async (req, res) => {
         topic: RAW_TOPIC_BY_EVENT[topic],
         messages: items.map((b, i) => {
           const m = RAW_EVENT_MAPPERS[topic](b);
-          // SYE002/3/4: el detector espera al ultimo bloque del lote para juzgar duplicados
-          if (DUPLICATE_TOPICS.has(topic)) m.last = (i === items.length - 1);
+          // SYE002/3/4 y NTD003/4: el detector espera al ultimo elemento del lote para evaluar
+          if (BATCH_TOPICS.has(topic)) m.last = (i === items.length - 1);
           return { value: JSON.stringify(m) };
         })
       });

@@ -13,8 +13,6 @@ function registrarListenersCep4fun() {
   workspace.addChangeListener(dep001_sye001Listener);
   workspace.addChangeListener(ntd001_prg003_prg004_Listener);
   workspace.addChangeListener(ntd002_sce003_Listener);
-  workspace.addChangeListener(ntd003Listener);
-  workspace.addChangeListener(ntd004Listener);
   workspace.addChangeListener(prg002Listener);
   workspace.addChangeListener(sye002Listener);
   workspace.addChangeListener(sye003Listener);
@@ -23,4 +21,5 @@ function registrarListenersCep4fun() {
   workspace.addChangeListener(sce005Listener);
   workspace.addChangeListener(sce006Listener);
   workspace.addChangeListener(securityListener);
+  workspace.addChangeListener(structureListener);
 }

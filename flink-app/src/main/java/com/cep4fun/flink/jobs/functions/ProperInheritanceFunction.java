@@ -5,71 +5,76 @@ import com.cep4fun.flink.model.RawInheritanceEvent;
 import org.apache.flink.api.common.functions.OpenContext;
 import org.apache.flink.api.common.state.MapState;
 import org.apache.flink.api.common.state.MapStateDescriptor;
+import org.apache.flink.api.common.state.ValueState;
+import org.apache.flink.api.common.state.ValueStateDescriptor;
 import org.apache.flink.api.common.typeinfo.Types;
 import org.apache.flink.streaming.api.functions.KeyedProcessFunction;
 import org.apache.flink.util.Collector;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+/**
+ * Checks that a contract implements every function its parents leave without body.
+ *
+ * The editor sends one batch per inheriting contract: a "relation" header with the
+ * contract's block id, one "required" event per function to implement and one
+ * "implemented" event per function with an implementation. The batch ends with
+ * last=true, and only then is the contract judged.
+ */
 public class ProperInheritanceFunction extends KeyedProcessFunction<String, RawInheritanceEvent, InputEvent> {
 
     private final String outputTopic;
-    private final String forbiddenParent;
 
-    private transient MapState<String, String> nameByBlock;
-    private transient MapState<String, String> parentByBlock;
+    private transient ValueState<String> contractBlock;
+    private transient MapState<String, Boolean> required;
+    private transient MapState<String, Boolean> implemented;
 
-    public ProperInheritanceFunction(String outputTopic, String forbiddenParent) {
+    public ProperInheritanceFunction(String outputTopic) {
         this.outputTopic = outputTopic;
-        this.forbiddenParent = forbiddenParent;
     }
 
     @Override
     public void open(OpenContext openContext) {
-        nameByBlock = getRuntimeContext().getMapState(
-                new MapStateDescriptor<>("name-by-block-" + outputTopic, Types.STRING, Types.STRING));
-        parentByBlock = getRuntimeContext().getMapState(
-                new MapStateDescriptor<>("parent-by-block-" + outputTopic, Types.STRING, Types.STRING));
+        contractBlock = getRuntimeContext().getState(
+                new ValueStateDescriptor<>("contract-block-" + outputTopic, Types.STRING));
+        required = getRuntimeContext().getMapState(
+                new MapStateDescriptor<>("required-" + outputTopic, Types.STRING, Types.BOOLEAN));
+        implemented = getRuntimeContext().getMapState(
+                new MapStateDescriptor<>("implemented-" + outputTopic, Types.STRING, Types.BOOLEAN));
     }
 
     @Override
     public void processElement(RawInheritanceEvent event, Context ctx, Collector<InputEvent> out) throws Exception {
-        String oldName = nameByBlock.get(event.blockId);
-
-        nameByBlock.put(event.blockId, event.name);
-        parentByBlock.put(event.blockId, event.parent);
-
-        emitForName(event.name, event.timestamp, ctx.getCurrentKey(), out);
-
-        if (oldName != null && !oldName.equals(event.name)) {
-            emitForName(oldName, event.timestamp, ctx.getCurrentKey(), out);
+        if ("relation".equals(event.parent)) {
+            contractBlock.update(event.blockId);
+            required.clear();
+            implemented.clear();
+        } else if ("required".equals(event.parent)) {
+            required.put(event.name, true);
+        } else if ("implemented".equals(event.parent)) {
+            implemented.put(event.name, true);
         }
-    }
 
-    private void emitForName(String name, String timestamp, String sessionId, Collector<InputEvent> out) throws Exception {
-        List<String> blocksWithName = new ArrayList<>();
-        Set<String> distinctParents = new HashSet<>();
-        for (Map.Entry<String, String> entry : nameByBlock.entries()) {
-            if (name.equals(entry.getValue())) {
-                blocksWithName.add(entry.getKey());
-                distinctParents.add(parentByBlock.get(entry.getKey()));
+        if (event.last == null || !event.last || contractBlock.value() == null) {
+            return;
+        }
+
+        StringBuilder missing = new StringBuilder();
+        for (String name : required.keys()) {
+            if (!implemented.contains(name)) {
+                missing.append(missing.length() == 0 ? "" : ", ").append(name);
             }
         }
 
-        boolean proper = distinctParents.size() == 1 && !distinctParents.contains(forbiddenParent);
-        for (String blockId : blocksWithName) {
-            InputEvent result = new InputEvent();
-            result.timestamp = timestamp;
-            result.topic = outputTopic;
-            result.sessionId = sessionId;
-            result.blockId = blockId;
-            result.param1 = name;
-            result.error = !proper;
-            out.collect(result);
-        }
+        InputEvent result = new InputEvent();
+        result.timestamp = event.timestamp;
+        result.topic = outputTopic;
+        result.sessionId = ctx.getCurrentKey();
+        result.blockId = contractBlock.value();
+        result.param1 = missing.toString();
+        result.error = missing.length() > 0;
+        out.collect(result);
+
+        contractBlock.clear();
+        required.clear();
+        implemented.clear();
     }
 }

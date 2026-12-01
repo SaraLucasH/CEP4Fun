@@ -21,7 +21,6 @@ public class Ntd004Job {
     private static final String RAW_TOPIC = "cep4fun-raw-ntd004";
     private static final String SCORING_INPUT_TOPIC = "cep4fun-events-input";
     private static final String OUTPUT_TOPIC = "NTD004";
-    private static final String FORBIDDEN_PARENT = "contract";
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -42,7 +41,7 @@ public class Ntd004Job {
 
         DataStream<InputEvent> detected = events
                 .filter(e -> e.sessionId != null).keyBy(e -> e.sessionId)
-                .process(new ProperInheritanceFunction(OUTPUT_TOPIC, FORBIDDEN_PARENT))
+                .process(new ProperInheritanceFunction(OUTPUT_TOPIC))
                 .name("proper-inheritance-detector");
 
         DataStream<String> detectedJson = detected.map(Ntd004Job::toJson).name("serialize-json");
