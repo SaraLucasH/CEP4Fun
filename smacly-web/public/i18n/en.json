@@ -49,6 +49,9 @@
         "ntd002_tooManyPublicFunctions": "More than 4 public functions. Please, review if they should be public.",
         "ntd003_interfaceInheritance": "Contract is not properly inheriting from interface.",
         "ntd004_abstractInheritance": "Contract is not properly inheriting from abstract contract.",
+        "ntd005_callInLoop": "Function \"{name}\": external call or Ether transfer inside a loop. One failing recipient blocks everyone; let each user withdraw instead.",
+        "ntd006_unboundedLoop": "Function \"{name}\": the loop is bounded by the size of an array. If it grows, the function can run out of gas. Limit or paginate the iterations.",
+        "ntd007_blockValues": "Function \"{name}\": block values such as block.timestamp or blockhash can be predicted or influenced. Do not use them for randomness or compare them with == or !=.",
         "prg001_areYouThere": "Are you still there? Please, review the documentation or ask your tutor if you have any questions.",
         "prg002_compilerNotDefined": "Compiler version should be defined.",
         "prg003_functionWithoutBody": "Function \"{name}\" does not have a body assigned. Please, assign a value to it.",
@@ -58,7 +61,10 @@
         "sce002_missingErrorHandling": "Missing error handling in \"{name}\". Please, add any require or modifier block.",
         "sce003_missingModifiers": "Function \"{name}\" should have modifiers. Please, add modifiers as \"onlyOwner()\".",
         "sce005_compilerTooLow": "Compiler version should be upper than 0.8.0 to avoid integer overflow.",
-        "sce006_useSafeMath": "Use libraries like SafeMath to avoid integer overflow."
+        "sce006_useSafeMath": "Use libraries like SafeMath to avoid integer overflow.",
+        "sce007_reentrancy": "Function \"{name}\": possible reentrancy. Update the state before the external call (checks-effects-interactions).",
+        "sce008_uncheckedCall": "Function \"{name}\": the result of a low-level call is not checked, so a failed call would go unnoticed. Check it, e.g. require(success).",
+        "sce009_txOrigin": "Function \"{name}\": do not use tx.origin for authentication, an intermediary contract can phish it. Use msg.sender."
     },
     "menu": {
         "showCode": "🔎 Show Code",

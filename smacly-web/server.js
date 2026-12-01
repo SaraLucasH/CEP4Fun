@@ -151,6 +151,30 @@ const FLINK_TOPIC_HANDLERS = {
     io.emit('Points', result.points);
     emitFlinkToast(result, 'Warning', 'toasts.sce006_useSafeMath');
   },
+  NTD005: (result) => {
+    io.emit('Points', result.points);
+    emitFlinkToast(result, 'Warning', 'toasts.ntd005_callInLoop', { name: result.param1 });
+  },
+  NTD006: (result) => {
+    io.emit('Points', result.points);
+    emitFlinkToast(result, 'Warning', 'toasts.ntd006_unboundedLoop', { name: result.param1 });
+  },
+  NTD007: (result) => {
+    io.emit('Points', result.points);
+    emitFlinkToast(result, 'Warning', 'toasts.ntd007_blockValues', { name: result.param1 });
+  },
+  SCE007: (result) => {
+    io.emit('Points', result.points);
+    emitFlinkToast(result, 'Error', 'toasts.sce007_reentrancy', { name: result.param1 });
+  },
+  SCE008: (result) => {
+    io.emit('Points', result.points);
+    emitFlinkToast(result, 'Warning', 'toasts.sce008_uncheckedCall', { name: result.param1 });
+  },
+  SCE009: (result) => {
+    io.emit('Points', result.points);
+    emitFlinkToast(result, 'Warning', 'toasts.sce009_txOrigin', { name: result.param1 });
+  },
 };
 
 async function startFlinkResultsBridge() {
@@ -365,7 +389,9 @@ const RAW_EVENT_MAPPERS = {
 const DUPLICATE_TOPICS = new Set(['sye002', 'sye003', 'sye004']);
 
 const PASSTHROUGH_EVENTS =new Set([
-  'ntd001', 'sye001', 'prg002', 'prg003', 'prg004', 'sce002', 'sce005', 'sce006'
+  'ntd001', 'sye001', 'prg002', 'prg003', 'prg004', 'sce002', 'sce005', 'sce006',
+  'sce007', 'sce008', 'sce009',
+  'ntd005', 'ntd006', 'ntd007'
 ]);
 
 app.post('/flink-ingest/:topic', async (req, res) => {

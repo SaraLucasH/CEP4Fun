@@ -41,6 +41,9 @@ public class GamificationJob {
         map.put("NTD002", new ScoringMagnitudes(10, 50, 15));
         map.put("NTD003", new ScoringMagnitudes(10, 50, 15));
         map.put("NTD004", new ScoringMagnitudes(10, 50, 15));
+        map.put("NTD005", new ScoringMagnitudes(10, 50, 15));
+        map.put("NTD006", new ScoringMagnitudes(10, 50, 15));
+        map.put("NTD007", new ScoringMagnitudes(10, 50, 15));
         map.put("SYE001", new ScoringMagnitudes(5, 20, 5));
         map.put("SYE002", new ScoringMagnitudes(5, 30, 10));
         map.put("SYE003", new ScoringMagnitudes(5, 30, 10));
@@ -52,6 +55,9 @@ public class GamificationJob {
         map.put("SCE003", new ScoringMagnitudes(5, 40, 15));
         map.put("SCE005", new ScoringMagnitudes(5, 40, 15));
         map.put("SCE006", new ScoringMagnitudes(5, 40, 15));
+        map.put("SCE007", new ScoringMagnitudes(5, 40, 15));
+        map.put("SCE008", new ScoringMagnitudes(5, 40, 15));
+        map.put("SCE009", new ScoringMagnitudes(5, 40, 15));
         return map;
     }
 

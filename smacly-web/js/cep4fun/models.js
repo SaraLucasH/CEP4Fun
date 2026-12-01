@@ -77,6 +77,17 @@ class LogEventSce006 {
     }
 }
 
+class LogEventSecurity {
+    constructor(e, topic, state) {
+        this.Timestamp = time();
+        this.IdSession = idSession;
+        this.State = state;
+        this.Param1 = e.getFieldValue("name") || e.type;
+        this.Topic = topic;
+        this.BlockId = e.id;
+    }
+}
+
 class LogEventPrg00X {
     constructor(e, topic) {
         this.Timestamp = time();

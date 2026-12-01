@@ -765,6 +765,288 @@
       ],
       "id": "165b74ad-48c9-4aa9-b0f1-948ab6e30338",
       "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-state/sce007",
+        "options": {}
+      },
+      "id": "3889f672-f565-4255-af01-db1b34347d4e",
+      "name": "POST /event-state/sce007",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        1120
+      ],
+      "webhookId": "ab5638d2-fe61-4e85-94be-2c060d3989e1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nlet items;\nif (Array.isArray(body)) {\n  // Some cases from siddhi\n  items = body;\n} else if (body && typeof body === \"object\" && \"payload\" in body && \"topic\" in body) {\n  // Topc + payload - call from smacly\n  items = [body.payload];\n} else {\n  // Call from siddhi\n  items = [body];\n}\nreturn items.map(it => ({ json: it }));"
+      },
+      "id": "8a86735d-a54a-4a27-82ae-5c7bfa976a64",
+      "name": "Unwrap payload (sce007)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/flink-ingest/sce007",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "221013ec-bf67-47d5-b63f-b5fde9d6c7e4",
+      "name": "Forward sce007 -> :1080/event-state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-state/sce008",
+        "options": {}
+      },
+      "id": "2fedc2a8-849f-479d-a732-41d6b1bfcfa0",
+      "name": "POST /event-state/sce008",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        1312
+      ],
+      "webhookId": "d827dd85-4b81-4163-b140-d506d470efe1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nlet items;\nif (Array.isArray(body)) {\n  // Some cases from siddhi\n  items = body;\n} else if (body && typeof body === \"object\" && \"payload\" in body && \"topic\" in body) {\n  // Topc + payload - call from smacly\n  items = [body.payload];\n} else {\n  // Call from siddhi\n  items = [body];\n}\nreturn items.map(it => ({ json: it }));"
+      },
+      "id": "b900124e-dbdf-406d-9384-9eaa439afe5b",
+      "name": "Unwrap payload (sce008)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/flink-ingest/sce008",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "075c7216-6a17-4844-9747-b2b43b82cc10",
+      "name": "Forward sce008 -> :1080/event-state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-state/sce009",
+        "options": {}
+      },
+      "id": "ba4b85ae-cab5-4b3c-af6a-8d9a988bc2db",
+      "name": "POST /event-state/sce009",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        1504
+      ],
+      "webhookId": "f0eeaba8-cb72-47b5-a340-a1322d592794"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nlet items;\nif (Array.isArray(body)) {\n  // Some cases from siddhi\n  items = body;\n} else if (body && typeof body === \"object\" && \"payload\" in body && \"topic\" in body) {\n  // Topc + payload - call from smacly\n  items = [body.payload];\n} else {\n  // Call from siddhi\n  items = [body];\n}\nreturn items.map(it => ({ json: it }));"
+      },
+      "id": "1d472ff2-914a-4b6e-b87b-1d6605488d5f",
+      "name": "Unwrap payload (sce009)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/flink-ingest/sce009",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "8897452c-9970-45dd-8c2b-0e5787d2e083",
+      "name": "Forward sce009 -> :1080/event-state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-state/ntd005",
+        "options": {}
+      },
+      "id": "e1a50703-9326-474c-a2bc-ba3342f7b731",
+      "name": "POST /event-state/ntd005",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        1696
+      ],
+      "webhookId": "ee0851e6-857a-4ea8-919b-6ee843d12526"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nlet items;\nif (Array.isArray(body)) {\n  // Some cases from siddhi\n  items = body;\n} else if (body && typeof body === \"object\" && \"payload\" in body && \"topic\" in body) {\n  // Topc + payload - call from smacly\n  items = [body.payload];\n} else {\n  // Call from siddhi\n  items = [body];\n}\nreturn items.map(it => ({ json: it }));"
+      },
+      "id": "e143b3b5-8543-463b-a631-0e4d4247712c",
+      "name": "Unwrap payload (ntd005)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/flink-ingest/ntd005",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "eb370cc8-76cc-4f2e-be70-7fc287fac477",
+      "name": "Forward ntd005 -> :1080/event-state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-state/ntd006",
+        "options": {}
+      },
+      "id": "07edea38-e3b2-447c-84af-c507de53933f",
+      "name": "POST /event-state/ntd006",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        1888
+      ],
+      "webhookId": "600567c8-8b6b-4dd4-b161-947497808a68"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nlet items;\nif (Array.isArray(body)) {\n  // Some cases from siddhi\n  items = body;\n} else if (body && typeof body === \"object\" && \"payload\" in body && \"topic\" in body) {\n  // Topc + payload - call from smacly\n  items = [body.payload];\n} else {\n  // Call from siddhi\n  items = [body];\n}\nreturn items.map(it => ({ json: it }));"
+      },
+      "id": "5c05f842-1a55-49a5-abdb-8f1887257928",
+      "name": "Unwrap payload (ntd006)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        1888
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/flink-ingest/ntd006",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "90e2dde5-0745-40e5-8d27-643b7e44dd4b",
+      "name": "Forward ntd006 -> :1080/event-state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        1888
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-state/ntd007",
+        "options": {}
+      },
+      "id": "13f6c500-0887-40a8-940b-70bd6e5bc2ff",
+      "name": "POST /event-state/ntd007",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3456,
+        2080
+      ],
+      "webhookId": "4758dc91-996d-4578-9573-fc7f561a0734"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nlet items;\nif (Array.isArray(body)) {\n  // Some cases from siddhi\n  items = body;\n} else if (body && typeof body === \"object\" && \"payload\" in body && \"topic\" in body) {\n  // Topc + payload - call from smacly\n  items = [body.payload];\n} else {\n  // Call from siddhi\n  items = [body];\n}\nreturn items.map(it => ({ json: it }));"
+      },
+      "id": "0beba1d7-a928-40c5-b2aa-5afacf87cfbd",
+      "name": "Unwrap payload (ntd007)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        2080
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/flink-ingest/ntd007",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "8f6d2794-8216-47c2-ad1b-9f8542c0d9ed",
+      "name": "Forward ntd007 -> :1080/event-state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        2080
+      ]
     }
   ],
   "pinData": {},
@@ -1093,6 +1375,138 @@
         [
           {
             "node": "Forward sce006 -> :1080/event-state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /event-state/sce007": {
+      "main": [
+        [
+          {
+            "node": "Unwrap payload (sce007)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap payload (sce007)": {
+      "main": [
+        [
+          {
+            "node": "Forward sce007 -> :1080/event-state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /event-state/sce008": {
+      "main": [
+        [
+          {
+            "node": "Unwrap payload (sce008)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap payload (sce008)": {
+      "main": [
+        [
+          {
+            "node": "Forward sce008 -> :1080/event-state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /event-state/sce009": {
+      "main": [
+        [
+          {
+            "node": "Unwrap payload (sce009)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap payload (sce009)": {
+      "main": [
+        [
+          {
+            "node": "Forward sce009 -> :1080/event-state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /event-state/ntd005": {
+      "main": [
+        [
+          {
+            "node": "Unwrap payload (ntd005)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap payload (ntd005)": {
+      "main": [
+        [
+          {
+            "node": "Forward ntd005 -> :1080/event-state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /event-state/ntd006": {
+      "main": [
+        [
+          {
+            "node": "Unwrap payload (ntd006)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap payload (ntd006)": {
+      "main": [
+        [
+          {
+            "node": "Forward ntd006 -> :1080/event-state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /event-state/ntd007": {
+      "main": [
+        [
+          {
+            "node": "Unwrap payload (ntd007)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unwrap payload (ntd007)": {
+      "main": [
+        [
+          {
+            "node": "Forward ntd007 -> :1080/event-state",
             "type": "main",
             "index": 0
           }

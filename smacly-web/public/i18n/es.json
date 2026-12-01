@@ -49,6 +49,9 @@
         "ntd002_tooManyPublicFunctions": "Hay más de 4 funciones públicas. Revisa si realmente deben ser públicas.",
         "ntd003_interfaceInheritance": "El contrato no hereda correctamente de la interfaz.",
         "ntd004_abstractInheritance": "El contrato no hereda correctamente del contrato abstracto.",
+        "ntd005_callInLoop": "Función \"{name}\": llamada externa o envío de Ether dentro de un bucle. Si un destinatario falla, bloquea a todos; es mejor que cada usuario retire lo suyo.",
+        "ntd006_unboundedLoop": "Función \"{name}\": el bucle depende del tamaño de un array. Si crece, la función puede quedarse sin gas. Limita o pagina las iteraciones.",
+        "ntd007_blockValues": "Función \"{name}\": valores del bloque como block.timestamp o blockhash se pueden predecir o influir. No los uses como azar ni los compares con == o !=.",
         "prg001_areYouThere": "¿Sigues ahí? Revisa la documentación o pregunta a tu tutor si tienes dudas.",
         "prg002_compilerNotDefined": "Debe definirse la versión del compilador.",
         "prg003_functionWithoutBody": "La función \"{name}\" no tiene cuerpo. Por favor, asígnale uno.",
@@ -58,7 +61,10 @@
         "sce002_missingErrorHandling": "Falta manejo de errores en \"{name}\". Añade require o modifiers.",
         "sce003_missingModifiers": "La función \"{name}\" debería tener modifiers como \"onlyOwner()\".",
         "sce005_compilerTooLow": "El compilador debería ser superior a la versión 0.8.0 para evitar overflow.",
-        "sce006_useSafeMath": "Usa librerías como SafeMath para evitar desbordamientos de enteros."
+        "sce006_useSafeMath": "Usa librerías como SafeMath para evitar desbordamientos de enteros.",
+        "sce007_reentrancy": "Función \"{name}\": posible reentrancy. Actualiza el estado antes de la llamada externa (checks-effects-interactions).",
+        "sce008_uncheckedCall": "Función \"{name}\": no se comprueba el resultado de una llamada de bajo nivel, así que un fallo pasaría desapercibido. Compruébalo, p. ej. require(success).",
+        "sce009_txOrigin": "Función \"{name}\": no uses tx.origin para autenticar, un contrato intermediario permite el phishing. Usa msg.sender."
     },
     "menu": {
         "showCode": "🔎 Ver código",
