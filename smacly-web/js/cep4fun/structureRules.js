@@ -1,15 +1,68 @@
-// NTD003/NTD004 (herencia). Se reevaluan tras cualquier
+// NTD001 (variable sin valor) y NTD003/NTD004 (herencia). Se reevaluan tras cualquier
 // cambio del workspace, porque se corrigen conectando bloques y no solo editando campos.
 (function (global) {
     var DEBOUNCE_MS = 2500;
 
+    // mapping_property queda fuera: Solidity no permite asignar valor a un mapping
+    var VARIABLE_BLOCKS = ["number_property", "text_property", "byte_property", "identifier_property",
+        "boolean_property", "address_property", "number_shortproperty", "text_shortproperty",
+        "byte_shortproperty", "identifier_shortproperty", "boolean_shortproperty", "address_shortproperty"];
+    // Dentro de estos bloques los campos no admiten valor
+    var STRUCT_BLOCKS = ["block_struct", "personalized_struct", "block_user", "block_company"];
+    var CONTAINER_BLOCKS = ["contract", "abstract_contract", "library"];
+
+    var variableStates = {};
     var inheritanceSignatures = {};
     var pendingCheck = null;
+
+    function ancestorsOf(block) {
+        var result = [];
+        for (var parent = block.getSurroundParent(); parent; parent = parent.getSurroundParent()) result.push(parent);
+        return result;
+    }
 
     function statementBlocks(block, input) {
         var result = [];
         for (var child = block.getInputTargetBlock(input); child; child = child.getNextBlock()) result.push(child);
         return result;
+    }
+
+    function assignedInConstructor(contract, name) {
+        var escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        var assignment = new RegExp("(^|[^\\w.])(this\\.)?" + escaped + "\\s*=(?!=)");
+        return statementBlocks(contract, "contract_elements").some(function (child) {
+            if (child.type !== "contract_constructor") return false;
+            try {
+                return assignment.test(SolidityGenerator.blockToCode(child));
+            } catch (error) {
+                console.error("Structure rules: " + error.message);
+                return false;
+            }
+        });
+    }
+
+    function evaluateVariables() {
+        workspace.getAllBlocks(false).forEach(function (block) {
+            if (VARIABLE_BLOCKS.indexOf(block.type) < 0 || block.disabled) return;
+            var name = (block.getFieldValue("name") || "").trim();
+            // Sin nombre propio todavia se esta construyendo
+            if (name === "" || name.indexOf("Insert here") === 0) return;
+
+            var ancestors = ancestorsOf(block);
+            if (ancestors.some(function (a) { return STRUCT_BLOCKS.indexOf(a.type) >= 0; })) return;
+            var container = ancestors.find(function (a) { return CONTAINER_BLOCKS.indexOf(a.type) >= 0; });
+            if (!container) return;
+
+            var hasValue = block.getInputTargetBlock("valueproperty") !== null || assignedInConstructor(container, name);
+            var state = hasValue ? 0 : 1;
+            var key = idSession + "|" + block.id;
+            if (variableStates[key] === state) return;
+            variableStates[key] = state;
+
+            var logEvento = new LogEventNtd001(block);
+            logEvento.State = state;
+            sendPostNtd001(logEvento);
+        });
     }
 
     function fatherNames(block, input) {
@@ -99,6 +152,7 @@
 
     function evaluateWorkspaceStructure() {
         pendingCheck = null;
+        evaluateVariables();
         evaluateInheritance();
     }
 

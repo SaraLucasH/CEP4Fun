@@ -133,15 +133,12 @@ function prg002Listener(e) {
     }
 }
 
-function ntd001_prg003_prg004_Listener(e) {
+function prg003_prg004_Listener(e) {
     if (e == null) return;
 
     if (itemSelectedFromToolbox(e)) {
         var block = workspace.getBlockById(e.newValue);
-        if (block.type == "var_expression") {
-            let varExp = new LogEventNtd001(block);
-            sendPostNtd001(varExp);
-        } else if (block.type == "clause") {
+        if (block.type == "clause") {
             let varExp = new LogEventPrg00X(block, 'prg003');
             sendPostPrg003(varExp);
         } else if (block.type == "modifier") {
@@ -150,16 +147,7 @@ function ntd001_prg003_prg004_Listener(e) {
         }
     } else if (fieldHasChanged(e)) {
         var block = workspace.getBlockById(e.blockId);
-        if (block != null && block.type == "var_expression") {
-            let varExp = new LogEventNtd001(block);
-
-            var children = block.getChildren();
-            if (children != null && children != undefined && children.length > 0) {
-                varExp.State = 0;
-            }
-            sendPostNtd001(varExp);
-
-        } else if (block != null && block.type == "clause") {
+        if (block != null && block.type == "clause") {
             let varExp = new LogEventPrg00X(block, 'prg003');
             if (!statementBlockIsEmpty(block, "elements_function")) {
                 varExp.State = 0;

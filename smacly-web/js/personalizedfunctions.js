@@ -11,7 +11,7 @@ function registrarListenersCep4fun() {
   if (cep4funListenersRegistrados || !window.workspace) return;
   cep4funListenersRegistrados = true;
   workspace.addChangeListener(dep001_sye001Listener);
-  workspace.addChangeListener(ntd001_prg003_prg004_Listener);
+  workspace.addChangeListener(prg003_prg004_Listener);
   workspace.addChangeListener(ntd002_sce003_Listener);
   workspace.addChangeListener(prg002Listener);
   workspace.addChangeListener(sye002Listener);
