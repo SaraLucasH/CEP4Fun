@@ -148,6 +148,10 @@
             "forbidden": "Esta página es solo para profesores y administradores.",
             "login": "Inicia sesión para ver esta página.",
             "error": "No se han podido cargar los datos.",
+            "hint": "Pulsa en un alumno para ver sus insignias y avisos.",
+            "notEarned": "Sin conseguir",
+            "studentEvents": "Avisos por evento",
+            "studentColumns": ["Evento","Avisos","Corregidos","Pendientes"],
             "noStudents": "No hay alumnos asignados.",
             "noEvents": "Todavía no hay avisos registrados.",
             "columns": [

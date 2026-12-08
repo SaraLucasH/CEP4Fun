@@ -148,6 +148,10 @@
             "forbidden": "This page is only for professors and administrators.",
             "login": "Log in to see this page.",
             "error": "The data could not be loaded.",
+            "hint": "Click a student to see their badges and warnings.",
+            "notEarned": "Not earned yet",
+            "studentEvents": "Warnings by event",
+            "studentColumns": ["Event","Warnings","Fixed","Pending"],
             "noStudents": "There are no assigned students.",
             "noEvents": "No warnings recorded yet.",
             "columns": [

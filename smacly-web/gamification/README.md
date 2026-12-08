@@ -48,7 +48,7 @@ El módulo depende además de:
 `/gamification/teacher.html`, enlazada desde el panel de insignias para `PROFESSOR` y `ADMIN`. El permiso se comprueba en el servidor en cada petición.
 
 - `PROFESSOR` ve las cuentas `USER` que ha creado (`creadoPorUserId`); `ADMIN` ve todas.
-- Por alumno: puntos, nivel, insignias, correcciones, compilaciones y última actividad.
+- Por alumno: puntos, nivel, insignias, correcciones, compilaciones y última actividad. Al pulsarlo se ve su ficha: cada insignia (con la fecha si la tiene) y sus avisos por evento.
 - Por evento: avisos que han fallado, corregidos y alumnos afectados.
 - El CSV usa `;` como separador.
 

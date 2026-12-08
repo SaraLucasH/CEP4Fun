@@ -139,6 +139,17 @@ function createStore(url, dbName, smaclyDbName) {
       .find({ _id: { $in: teacherIds.map((id) => new ObjectId(id)) } }, { projection: { user: 1 } })
       .toArray()).map((t) => [String(t._id), t.user]));
 
+    // Avisos de cada alumno por evento, para su ficha
+    const eventsOf = new Map();
+    for (const { _id, failed, open } of await warnings.aggregate([
+      { $match: { user: { $in: ids }, $or: [{ everFailed: true }, { open: true }] } },
+      { $group: { _id: { user: '$user', topic: '$topic' }, failed: { $sum: 1 }, open: { $sum: { $cond: ['$open', 1, 0] } } } },
+      { $sort: { '_id.topic': 1 } }
+    ]).toArray()) {
+      if (!eventsOf.has(_id.user)) eventsOf.set(_id.user, []);
+      eventsOf.get(_id.user).push({ topic: _id.topic, failed, fixed: failed - open, open });
+    }
+
     const students = accounts.map((account) => {
       const id = String(account._id);
       const player = stored.get(id) || {};
@@ -151,6 +162,8 @@ function createStore(url, dbName, smaclyDbName) {
         points: player.points || 0,
         level: rules.levelFor(player.bestPoints || 0).id,
         badges: (player.badges || []).map((b) => b.id),
+        badgeDates: Object.fromEntries((player.badges || []).map((b) => [b.id, b.at])),
+        events: eventsOf.get(id) || [],
         fixes: player.fixes || 0,
         compiles: player.compiles || 0,
         lastActivity: lastActivity.get(id) || null
@@ -169,7 +182,7 @@ function createStore(url, dbName, smaclyDbName) {
       { $sort: { failed: -1, _id: 1 } }
     ]).toArray()).map((t) => ({ topic: t._id, failed: t.failed, fixed: t.failed - t.open, students: t.users.length }));
 
-    return { role: viewer.role, students, topics, allBadges: rules.BADGES.length };
+    return { role: viewer.role, students, topics, allBadges: rules.BADGES.map(({ id, group }) => ({ id, group })) };
   }
 
   return {

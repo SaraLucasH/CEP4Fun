@@ -65,3 +65,46 @@ td small {
     display: block;
     opacity: .6;
 }
+
+/* Fila de alumno desplegable */
+.clickable {
+    cursor: pointer;
+}
+
+.student {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #243388;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.detail {
+    white-space: normal;
+}
+
+.badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.badges li {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    border: 1px solid #e6e9f2;
+    border-radius: 8px;
+    color: #6b7085;
+    font-size: .85rem;
+}
+
+.badges li.earned {
+    border-color: #b8860b;
+    background: #fdf8e8;
+    color: #121524;
+}
