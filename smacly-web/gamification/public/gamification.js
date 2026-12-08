@@ -173,6 +173,11 @@
                 };
                 wrapCompile("compileSolidity");
                 wrapCompile("compileVyper");
+
+                // Avisos pendientes, con su propio icono y panel
+                var pending = element("script");
+                pending.src = "/gamification/pending.js";
+                document.body.appendChild(pending);
             })
             // Sin el modulo disponible el editor sigue con su marcador original
             .catch(function (error) { console.log("Gamification disabled: " + error.message); });

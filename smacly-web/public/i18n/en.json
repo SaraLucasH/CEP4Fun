@@ -3,7 +3,7 @@
         "title": "SmaCly : Design your Smart Contract using Blockly"
     },
     "language": {
-        "switch": "🇪🇸 Switch to Spanish"
+        "switch": "ES"
     },
     "buttons": {
         "save": "Save",
@@ -38,7 +38,7 @@
     "logs": {
         "title": "Event log",
         "empty": "No events logged",
-        "enable": "Register user activity"
+        "enable": "Register activity"
     },
     "footer": {
         "copyright": "All rights reserved"
@@ -82,6 +82,7 @@
         "home": "🏠 Home"
     },
     "gamification": {
+        "pending": {"title":"Pending warnings","empty":"You have no pending warnings in this editor.","view":"Show block"},
         "level": "Level",
         "points": "points",
         "next": "to {name}",

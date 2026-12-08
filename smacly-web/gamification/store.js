@@ -236,12 +236,18 @@ function createStore(url, dbName, smaclyDbName) {
       return found.map((s) => s._id);
     },
 
+    // Avisos sin resolver de los bloques indicados
+    async openWarnings(user, blockIds) {
+      const found = await warnings.find({ user, open: true, blockId: { $in: blockIds } }).sort({ topic: 1 }).limit(200).toArray();
+      return found.map(({ blockId, topic, name }) => ({ blockId, topic, name: name || null }));
+    },
+
     // Un resultado puntuado por Flink
     async recordResult(user, result) {
       await warnings.updateOne(
         { _id: [user, result.blockId, result.topic].join('|') },
         {
-          $set: { user, blockId: result.blockId, topic: result.topic, open: rules.isOpenWarning(result) },
+          $set: { user, blockId: result.blockId, topic: result.topic, name: result.param1 || null, open: rules.isOpenWarning(result) },
           // Haber fallado alguna vez no se pierde al corregirlo
           $max: { everFailed: rules.isOpenWarning(result) || /^FIXED/.test(result.result) }
         },

@@ -1,4 +1,4 @@
-/* Estilos del modulo de gamificacion (nivel y panel de insignias) */
+/* Estilos del modulo de gamificacion (nivel, insignias y avisos pendientes) */
 
 #gm-level {
     padding: 8px 14px;
@@ -72,4 +72,80 @@
 #gm-panel .gm-badge span {
     display: flex;
     flex-direction: column;
+}
+
+/* Avisos pendientes: icono junto al marcador y panel propio */
+
+#gm-warnings {
+    position: relative;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+    color: #121524;
+    cursor: pointer;
+}
+
+#gm-warnings.gm-has-warnings i {
+    color: #b45309;
+}
+
+.gm-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
+    font: 700 .7rem/18px sans-serif;
+    text-align: center;
+}
+
+#gm-pending {
+    position: fixed;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 320px;
+    max-width: calc(100vw - 16px);
+    max-height: 70vh;
+    overflow: auto;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+    color: #121524;
+    text-align: left;
+}
+
+#gm-pending[hidden],
+.gm-count[hidden] {
+    display: none;
+}
+
+#gm-pending > * {
+    flex-shrink: 0;
+}
+
+.gm-warning {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-left: 4px solid #b45309;
+    border-radius: 6px;
+    background: #fff7ed;
+    font-size: .85rem;
+}
+
+.gm-view {
+    align-self: flex-end;
+    padding: 3px 12px;
+    border: 1px solid #243388;
+    border-radius: 999px;
+    background: #fff;
+    color: #243388;
+    cursor: pointer;
 }

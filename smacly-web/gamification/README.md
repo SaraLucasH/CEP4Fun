@@ -9,6 +9,7 @@ Módulo independiente: puntos persistentes por usuario, niveles, insignias y vis
 | `index.js` | Rutas `/gamification/*`, observación del compilador y consumidor Kafka |
 | `public/gamification.css` | Estilos del nivel y del panel |
 | `public/gamification.js` | Nivel y panel de insignias |
+| `public/pending.js` | Icono y panel de avisos pendientes |
 | `teacher.js` | Rutas `/gamification/teacher/*` (informe y CSV) |
 | `public/teacher.html`, `teacher.css`, `teacher-page.js` | Página de la vista del profesor |
 
@@ -42,6 +43,12 @@ El módulo depende además de:
 | Seguridad | `clean_contract` | Contrato con alguna función que compila sin avisos SCE ni NTD005–007 abiertos |
 
 `first_try_3` y `clean_contract` se conceden unos 12 segundos después, para esperar a las demás evaluaciones.
+
+## Avisos pendientes
+
+El icono de advertencia junto al marcador muestra cuántos avisos siguen abiertos en los bloques del editor, con su texto y un botón para ir al bloque. Usa los mismos textos que los avisos emergentes: al añadir un evento en `FLINK_TOPIC_HANDLERS` (`server.js`) hay que añadirlo también a `MESSAGES` en `pending.js`.
+
+Un aviso sale de la lista cuando su regla vuelve a evaluarse como correcta o cuando se borra el bloque.
 
 ## Vista del profesor
 

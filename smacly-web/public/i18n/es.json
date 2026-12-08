@@ -3,7 +3,7 @@
         "title": "SmaCly : Diseña tu Smart Contract usando Blockly"
     },
     "language": {
-        "switch": "🇬🇧 Cambiar a Inglés"
+        "switch": "EN"
     },
     "buttons": {
         "save": "Guardar",
@@ -37,7 +37,7 @@
     },
     "logs": {
         "title": "Registro de eventos",
-        "enable": "Registrar actividad del usuario",
+        "enable": "Registrar actividad",
         "empty": "No hay eventos registrados"
     },
     "footer": {
@@ -82,6 +82,7 @@
         "home": "🏠 Inicio"
     },
     "gamification": {
+        "pending": {"title":"Avisos pendientes","empty":"No tienes avisos pendientes en este editor.","view":"Ver bloque"},
         "level": "Nivel",
         "points": "puntos",
         "next": "para {name}",

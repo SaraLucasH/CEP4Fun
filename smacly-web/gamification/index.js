@@ -75,6 +75,11 @@ module.exports = function attachGamification({ app, io, kafka }) {
     compileContexts.set(user, { blockIds: blockIds.filter(isText).slice(0, 5000), at: Date.now() });
     res.sendStatus(204);
   }));
+  router.post('/warnings', guard(async (user, req, res) => {
+    const blockIds = req.body && req.body.blockIds;
+    if (!Array.isArray(blockIds)) return res.sendStatus(400);
+    res.json(await store.openWarnings(user, blockIds.filter(isText).slice(0, 5000)));
+  }));
   app.use('/gamification', router);
 
   // Observa la respuesta del compilador sin cambiar el proxy original
