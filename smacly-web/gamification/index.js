@@ -29,6 +29,7 @@ module.exports = function attachGamification({ app, io, kafka }) {
 
   store.connect()
     .then(purgeDeletedUsers)
+    .then(() => store.releaseSettled(SETTLE_MS))
     .catch((err) => console.error('Gamification: Mongo not available: ' + err.message));
 
   // Tras borrar usuarios desde la administracion de SmaCly
@@ -142,7 +143,12 @@ module.exports = function attachGamification({ app, io, kafka }) {
           if (!user) return;
           publish([result.sessionId], await store.recordResult(user, result));
           if (result.result === 'CORRECT_FIRST_TRY') {
-            later(async () => publish([result.sessionId], await store.checkFirstTry(user, SETTLE_MS)));
+            later(async () => {
+              // Ya han llegado las demas reglas del bloque: se cobra el premio si no hay avisos
+              const released = await store.release(user, result.blockId);
+              if (released) publish([result.sessionId], released);
+              publish([result.sessionId], await store.checkFirstTry(user, SETTLE_MS));
+            });
           }
         }
       });

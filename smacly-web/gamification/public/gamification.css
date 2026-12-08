@@ -149,3 +149,12 @@
     color: #243388;
     cursor: pointer;
 }
+
+.gm-held {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #fff3d6;
+    color: #6b4a00;
+    font-size: .85rem;
+    font-weight: 700;
+}

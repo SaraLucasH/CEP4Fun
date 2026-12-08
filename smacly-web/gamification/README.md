@@ -5,7 +5,7 @@ Módulo independiente: puntos persistentes por usuario, niveles, insignias y vis
 | Fichero | Contenido |
 |---|---|
 | `rules.js` | Niveles, insignias y qué puntúa. Es lo que normalmente hay que cambiar |
-| `store.js` | Base de datos Mongo `cep4fun` (`players`, `sessions`, `awards`, `warnings`, `history`) |
+| `store.js` | Base de datos Mongo `cep4fun` (`players`, `sessions`, `awards`, `warnings`, `held`, `history`) |
 | `index.js` | Rutas `/gamification/*`, observación del compilador y consumidor Kafka |
 | `public/gamification.css` | Estilos del nivel y del panel |
 | `public/gamification.js` | Nivel y panel de insignias |
@@ -61,6 +61,7 @@ Un aviso sale de la lista cuando su regla vuelve a evaluarse como correcta o cua
 
 ## Reglas
 
+- **Retención:** el premio por acertar a la primera queda retenido unos 12 segundos, hasta que llegan las demás reglas del bloque. Si el bloque tiene algún aviso abierto, sigue retenido y se cobra al cerrarse el último. Las penalizaciones y las correcciones se aplican al momento. Si se borra el bloque, no se cobra.
 - El marcador no baja de 0. El nivel usa la mejor puntuación alcanzada, así que no se pierde.
 - La primera evaluación y la primera corrección de un bloque y evento cuentan una sola vez por usuario.
 - Una compilación cuenta para insignias si tiene éxito, contiene un contrato y su código no se había compilado antes.

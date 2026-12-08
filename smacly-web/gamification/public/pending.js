@@ -50,11 +50,17 @@
         panel.replaceChildren();
         panel.appendChild(element("strong", null, title + " (" + open.length + ")"));
         if (!open.length) panel.appendChild(element("small", null, translate("gamification.pending.empty")));
+        // Puntos retenidos, una vez por bloque
+        var held = {};
+        open.forEach(function (warning) { held[warning.blockId] = warning.held || 0; });
+        var total = Object.keys(held).reduce(function (sum, id) { return sum + held[id]; }, 0);
+        if (total) panel.appendChild(element("div", "gm-held", translate("gamification.pending.held", { points: total })));
         open.forEach(function (warning) {
             var block = workspace.getBlockById(warning.blockId);
             var item = element("div", "gm-warning");
             item.appendChild(element("b", null, [warning.topic, blockName(block)].filter(Boolean).join(" · ")));
             item.appendChild(element("span", null, message(warning, block)));
+            if (warning.held) item.appendChild(element("small", null, translate("gamification.pending.heldInBlock", { points: warning.held })));
             var view = element("button", "gm-view", translate("gamification.pending.view"));
             view.type = "button";
             view.addEventListener("click", function () {

@@ -82,7 +82,7 @@
         "home": "🏠 Home"
     },
     "gamification": {
-        "pending": {"title":"Pending warnings","empty":"You have no pending warnings in this editor.","view":"Show block"},
+        "pending": {"held":"{points} points on hold: fix the warnings to collect them","heldInBlock":"{points} points on hold in this block","title":"Pending warnings","empty":"You have no pending warnings in this editor.","view":"Show block"},
         "level": "Level",
         "points": "points",
         "next": "to {name}",

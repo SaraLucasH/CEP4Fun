@@ -82,7 +82,7 @@
         "home": "🏠 Inicio"
     },
     "gamification": {
-        "pending": {"title":"Avisos pendientes","empty":"No tienes avisos pendientes en este editor.","view":"Ver bloque"},
+        "pending": {"held":"{points} puntos retenidos: corrige los avisos para cobrarlos","heldInBlock":"{points} puntos retenidos en este bloque","title":"Avisos pendientes","empty":"No tienes avisos pendientes en este editor.","view":"Ver bloque"},
         "level": "Nivel",
         "points": "puntos",
         "next": "para {name}",

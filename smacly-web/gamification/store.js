@@ -3,6 +3,7 @@
 //   sessions : idSession del editor -> usuario
 //   awards   : lo que ya ha puntuado y no puede volver a contar
 //   warnings : estado (abierto o resuelto) de cada aviso por usuario, bloque y evento
+//   held     : premios de bloques con avisos abiertos, pendientes de cobrar
 //   history  : registro de puntos, compilaciones, insignias y niveles (para investigacion)
 const { MongoClient, ObjectId } = require('mongodb');
 const rules = require('./rules');
@@ -15,6 +16,7 @@ function createStore(url, dbName, smaclyDbName) {
   const awards = db.collection('awards');
   const history = db.collection('history');
   const warnings = db.collection('warnings');
+  const held = db.collection('held');
   // Solo lectura: usuarios de SmaCly, para saber cuales se han borrado
   const smaclyUsers = client.db(smaclyDbName).collection('users');
 
@@ -107,6 +109,59 @@ function createStore(url, dbName, smaclyDbName) {
     return correct.filter((id) => !broken.has(id)).length;
   }
 
+  // Cobra los premios retenidos de un bloque si ya no tiene avisos abiertos
+  async function release(user, blockId) {
+    if (await warnings.findOne({ user, blockId, open: true })) return null;
+    let total = 0;
+    // De uno en uno y borrando: dos llamadas a la vez no pueden cobrar el mismo premio
+    for (let prize; (prize = await held.findOneAndDelete({ user, blockId }));) {
+      const { topic, result, points, idSession, workspace, at } = prize;
+      total += points;
+      // Conserva la fecha en que se gano, que es la que cuenta para "a la primera"
+      await log(user, 'points', { topic, result, points, blockId, idSession, workspace, at });
+    }
+    return total ? apply(user, { points: total }) : null;
+  }
+
+  // Premios que quedaron sin cobrar porque smacly-web se paro durante la espera
+  async function releaseSettled(settleMs) {
+    const waiting = await held.aggregate([
+      { $match: { at: { $lte: new Date(Date.now() - settleMs) } } },
+      { $group: { _id: { user: '$user', blockId: '$blockId' } } }
+    ]).toArray();
+    for (const { _id } of waiting) await release(_id.user, _id.blockId);
+  }
+
+  const unchanged = async (user) => ({ profile: await profile(user), newBadges: [], newLevel: null });
+
+  // Puntos de un resultado. El premio por acertar a la primera no se suma aqui: queda retenido
+  // hasta comprobar que el bloque no tiene avisos (ver release)
+  async function score(user, result) {
+    const key = rules.onceKey(user, result);
+    if (key && !(await claim(key))) return unchanged(user);
+    const points = Number(result.points) || 0;
+    if (points !== 0) {
+      const session = await sessions.findOne({ _id: result.sessionId });
+      const entry = {
+        topic: result.topic, result: result.result, points, blockId: result.blockId,
+        idSession: result.sessionId, workspace: (session && session.workspace) || null
+      };
+      if (result.result === 'CORRECT_FIRST_TRY' && points > 0) {
+        await held.insertOne({ _id: key, user, at: new Date(), ...entry });
+        return unchanged(user);
+      }
+      await log(user, 'points', entry);
+    }
+    const fixed = result.result === 'FIXED_FIRST_TIME';
+    const best = fixed ? {
+      workspaceFixes: await bestWorkspaceFixes(user),
+      securityFixed: (await history.distinct('topic', {
+        ...scored(user, 'FIXED_FIRST_TIME'), topic: { $in: rules.SECURITY_TRIO }
+      })).length
+    } : {};
+    return apply(user, { points, fixes: fixed ? 1 : 0 }, best);
+  }
+
   const MANAGERS = ['PROFESSOR', 'ADMIN'];
 
   // Cuenta de SmaCly con permiso para ver alumnos, o null
@@ -190,6 +245,8 @@ function createStore(url, dbName, smaclyDbName) {
     profile,
     manager,
     report,
+    release,
+    releaseSettled,
 
     // Borra todos los datos de los usuarios que ya no existen en SmaCly
     async purgeDeletedUsers() {
@@ -209,6 +266,7 @@ function createStore(url, dbName, smaclyDbName) {
         await players.deleteOne({ _id: user });
         await history.deleteMany({ user });
         await warnings.deleteMany({ user });
+        await held.deleteMany({ user });
         // Todas las claves "<usuario>|..." ('}' es el caracter siguiente a '|')
         await awards.deleteMany({ _id: { $gte: user + '|', $lt: user + '}' } });
       }
@@ -239,40 +297,36 @@ function createStore(url, dbName, smaclyDbName) {
     // Avisos sin resolver de los bloques indicados
     async openWarnings(user, blockIds) {
       const found = await warnings.find({ user, open: true, blockId: { $in: blockIds } }).sort({ topic: 1 }).limit(200).toArray();
-      return found.map(({ blockId, topic, name }) => ({ blockId, topic, name: name || null }));
+      const prizes = await held.aggregate([
+        { $match: { user, blockId: { $in: blockIds } } },
+        { $group: { _id: '$blockId', points: { $sum: '$points' } } }
+      ]).toArray();
+      const heldBy = new Map(prizes.map((p) => [p._id, p.points]));
+      return found.map(({ blockId, topic, name }) => ({ blockId, topic, name: name || null, held: heldBy.get(blockId) || 0 }));
     },
 
     // Un resultado puntuado por Flink
     async recordResult(user, result) {
-      await warnings.updateOne(
+      const open = rules.isOpenWarning(result);
+      const previous = await warnings.findOneAndUpdate(
         { _id: [user, result.blockId, result.topic].join('|') },
         {
-          $set: { user, blockId: result.blockId, topic: result.topic, name: result.param1 || null, open: rules.isOpenWarning(result) },
+          $set: { user, blockId: result.blockId, topic: result.topic, name: result.param1 || null, open },
           // Haber fallado alguna vez no se pierde al corregirlo
-          $max: { everFailed: rules.isOpenWarning(result) || /^FIXED/.test(result.result) }
+          $max: { everFailed: open || /^FIXED/.test(result.result) }
         },
-        { upsert: true }
+        { upsert: true, returnDocument: 'before' }
       );
-      const key = rules.onceKey(user, result);
-      if (key && !(await claim(key))) return { profile: await profile(user), newBadges: [], newLevel: null };
-      const points = Number(result.points) || 0;
-      if (points !== 0) {
-        const session = await sessions.findOne({ _id: result.sessionId });
-        await log(user, 'points', {
-          topic: result.topic, result: result.result, points, blockId: result.blockId,
-          idSession: result.sessionId, workspace: (session && session.workspace) || null
-        });
-      }
-      const fixed = result.result === 'FIXED_FIRST_TIME';
-      const best = fixed ? {
-        workspaceFixes: await bestWorkspaceFixes(user),
-        securityFixed: (await history.distinct('topic', {
-          ...scored(user, 'FIXED_FIRST_TIME'), topic: { $in: rules.SECURITY_TRIO }
-        })).length
-      } : {};
-      return apply(user, { points, fixes: fixed ? 1 : 0 }, best);
+      const update = await score(user, result);
+      // Si este resultado cierra un aviso, quiza ya se puedan cobrar los premios del bloque
+      const released = previous && previous.open && !open ? await release(user, result.blockId) : null;
+      if (!released) return update;
+      return {
+        profile: released.profile,
+        newBadges: [...update.newBadges, ...released.newBadges],
+        newLevel: released.newLevel || update.newLevel
+      };
     },
-
     // Se comprueba con retraso: los demas eventos de un mismo bloque tienen que haber llegado
     async checkFirstTry(user, settleMs) {
       return apply(user, {}, { firstTryBlocks: await cleanFirstTryBlocks(user, new Date(Date.now() - settleMs)) });
