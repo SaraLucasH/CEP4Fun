@@ -220,6 +220,12 @@
     var lastStates = {};
     var pendingCheck = null;
 
+    function isPending(blockId, topic) {
+        return (global.gmPendingWarnings || []).some(function (warning) {
+            return warning.blockId === blockId && warning.topic === topic.toUpperCase();
+        });
+    }
+
     function evaluateWorkspaceSecurity() {
         pendingCheck = null;
         workspace.getAllBlocks(false).forEach(function (block) {
@@ -234,8 +240,9 @@
             SECURITY_TOPICS.forEach(function (topic) {
                 var key = block.id + "|" + topic;
                 var state = results[topic] === true ? 1 : 0;
-                // No aplica y nunca estuvo roto: no se puntua
-                if (results[topic] === null && lastStates[key] !== 1) return;
+                // No aplica y nunca estuvo roto: no se puntua. Un aviso pendiente de antes de recargar
+                // cuenta como roto, para poder cerrarlo si se ha quitado el codigo que lo provocaba
+                if (results[topic] === null && lastStates[key] !== 1 && !isPending(block.id, topic)) return;
                 if (lastStates[key] === state) return;
                 lastStates[key] = state;
                 buildHttpPost(topic, new LogEventSecurity(block, topic, state), "/event-state/" + topic);
