@@ -472,24 +472,23 @@ class LogEventBlockly {
   * Descripción: Creación del log que registra el movimiento que se ha realizado sobre un bloque o conjunto de estos
   */
   function eventDeleteBlock(e,log,block){
-    log.nowValueBlock = e.oldXml.textContent;     
-    var idBlocks = [];
+    log.nowValueBlock = e.oldXml.textContent;
     log.workspace = [];
-    if(e.ids.length > 1){
-    for(var i=0;i<e.ids.length;i++){//Saco los ids de los elementos que elimino en caso de que sea + de 1 elemento
-      idBlocks[i] =  e.ids[i];
-      block = {
-          idBlock: workspace.getBlockById(idBlocks[i]).id,
-          typeBlock: workspace.getBlockById(idBlocks[i]).type,
-      }
-      log.blockDelete[i] = block;            
-    }
-    log.idBlock = idBlocks;
+    if(e.ids.length > 1){//Saco los datos de los elementos que elimino en caso de que sea + de 1 elemento
+      // CEP4Fun: the blocks no longer exist, so their types come from the deleted XML
+      var types = {};
+      [e.oldXml].concat(Array.from(e.oldXml.querySelectorAll('block, shadow'))).forEach(function(node){
+        types[node.getAttribute('id')] = node.getAttribute('type');
+      });
+      log.idBlock = e.ids.slice();
+      log.blockDelete = e.ids.map(function(id){
+        return { idBlock: id, typeBlock: types[id] || null };
+      });
     }
     else{
-      log.typeBlock = e.oldXml.attributes[0].value; 
+      log.typeBlock = e.oldXml.attributes[0].value;
+      log.blockDelete = e.oldXml.toString;
     }
-    log.blockDelete = e.oldXml.toString;
   }
 
   /*
