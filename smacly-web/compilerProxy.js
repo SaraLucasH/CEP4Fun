@@ -65,12 +65,13 @@ Llama a un endpoint /api/** del compilador con la cookie de sesión de un usuari
 autenticado (ver login()). No reintenta: si la sesión caducó, el llamador (server.js)
 debe capturar el 401/302 y mandar al usuario de vuelta a /login.
 */
-async function call(cookie, method, pathName, payload) {
+async function call(cookie, method, pathName, payload, contentType) {
   const headers = { Cookie: cookie };
   let body;
   if (payload !== undefined) {
-    body = JSON.stringify(payload);
-    headers['Content-Type'] = 'application/json';
+    // Con contentType, el payload ya viene codificado (p.ej. multipart/form-data)
+    body = contentType ? payload : JSON.stringify(payload);
+    headers['Content-Type'] = contentType || 'application/json';
     headers['Content-Length'] = Buffer.byteLength(body);
   }
 

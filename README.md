@@ -16,7 +16,7 @@ Páginas en `smacly-web/public/`:
 - `index.html`: el editor Blockly. Incluye una barra de cuenta (`accountBar`, ver `smacly-web/js/accountPanel.js`) con enlaces a las páginas de gestión y el conversor a e3value (este último sin página equivalente en el original, solo existe como modal).
 - `workspaces.html`, `logs.html`, `edicion_datos_usuario.html`, `gestion_usuarios.html`: páginas de gestión (workspaces, logs de actividad, perfil propio, administración de usuarios), con el mismo nombre de fichero y estructura de cabecera que las páginas equivalentes del proyecto original `compilador` (static/*.html), para que integrar cambios futuros de ese proyecto sea lo más directo posible.
 
-> La carga masiva de usuarios por Excel (pestaña en `gestion_usuarios.html`) llama a `/api/admin/usuarios/carga-masiva`, que `server.js` todavía no reenvía al compilador (requiere multipart/form-data) - ver comentario en el propio `server.js`.
+> La carga masiva de usuarios por Excel (pestaña en `gestion_usuarios.html`) funciona como en el original: `server.js` reenvía `/api/admin/usuarios/carga-masiva` al compilador, y la plantilla `smacly-web/public/plantilla_carga_usuarios.xlsx` es la misma que la del proyecto `compilador`.
 
 ### 2. `compiler/` (no versionado en git)
 
