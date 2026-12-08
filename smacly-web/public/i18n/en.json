@@ -80,5 +80,93 @@
         "profile": "👤 My profile",
         "users": "👥 Users",
         "home": "🏠 Home"
+    },
+    "gamification": {
+        "level": "Level",
+        "points": "points",
+        "next": "to {name}",
+        "maxLevel": "Top level",
+        "badges": "Badges",
+        "fixes": "Fixed warnings",
+        "compiles": "Compiled contracts",
+        "newBadge": "New badge: {name}",
+        "newLevel": "Level up! You are now {name}",
+        "levels": {
+            "beginner": "Beginner",
+            "apprentice": "Apprentice",
+            "builder": "Builder",
+            "auditor": "Auditor"
+        },
+        "groups": {
+            "milestone": "Milestones",
+            "quality": "Quality",
+            "security": "Security"
+        },
+        "badge": {
+            "first_compile": {
+                "name": "First contract",
+                "description": "Compile your first contract"
+            },
+            "first_fix": {
+                "name": "First fix",
+                "description": "Fix your first warning"
+            },
+            "compile_5": {
+                "name": "Producer",
+                "description": "Compile 5 different contracts"
+            },
+            "fix_10": {
+                "name": "Fixer",
+                "description": "Fix 10 warnings"
+            },
+            "workspace_fix_5": {
+                "name": "Polished",
+                "description": "5 fixes in the same workspace"
+            },
+            "first_try_3": {
+                "name": "First try",
+                "description": "3 blocks right the first time"
+            },
+            "security_trio": {
+                "name": "Bug hunter",
+                "description": "Fix SCE007, SCE008 and SCE009"
+            },
+            "clean_contract": {
+                "name": "Armoured contract",
+                "description": "Compile a contract with no security warnings"
+            }
+        },
+        "teacher": {
+            "title": "Teacher view",
+            "back": "Back",
+            "export": "Download CSV",
+            "loading": "Loading…",
+            "students": "Students",
+            "events": "Failing events",
+            "search": "Search student",
+            "summary": "{students} students · {active} with activity",
+            "forbidden": "This page is only for professors and administrators.",
+            "login": "Log in to see this page.",
+            "error": "The data could not be loaded.",
+            "noStudents": "There are no assigned students.",
+            "noEvents": "No warnings recorded yet.",
+            "columns": [
+                "Student",
+                "Professor",
+                "Points",
+                "Level",
+                "Badges",
+                "Fixes",
+                "Compilations",
+                "Last activity"
+            ],
+            "topicColumns": [
+                "Event",
+                "Warnings",
+                "Fixed",
+                "% fixed",
+                "Students affected"
+            ]
+        }
     }
 }

@@ -311,6 +311,10 @@ app.use(session({
 }));
 app.use(flash());
 
+// CEP4Fun: puntos persistentes, niveles e insignias (ver gamification/README.md)
+require('./gamification')({ app, io, kafka });
+require('./accounts')();
+
 // Index.html requires user log in
 app.get(['/', '/index.html', '/editor.html'], (req, res, next) => {
   if (!req.session.compiladorCookie) {
@@ -1027,7 +1031,9 @@ function proxyCompilador(method, buildPath) {
     try {
       const pathName = typeof buildPath === 'function' ? buildPath(req) : buildPath;
       const payload = (method === 'GET' || method === 'DELETE') ? undefined : req.body;
-      const resultado = await compilerProxy.call(req.session.compiladorCookie, method, pathName, payload);
+      // Un cuerpo binario (subida de archivos) se reenvía tal cual, con su tipo
+      const contentType = Buffer.isBuffer(payload) ? req.headers['content-type'] : undefined;
+      const resultado = await compilerProxy.call(req.session.compiladorCookie, method, pathName, payload, contentType);
       res.json(resultado);
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
@@ -1097,6 +1103,8 @@ app.get('/api/admin/usuarios/gestionables', async (req, res) => {
   }
 });
 app.post('/api/admin/usuarios', proxyCompilador('POST', (req) => '/api/admin/usuarios?rol=' + encodeURIComponent(req.query.rol || 'USER')));
+// Carga masiva por Excel (multipart). El compilador admite hasta 5 MB
+app.post('/api/admin/usuarios/carga-masiva', express.raw({ type: 'multipart/form-data', limit: '6mb' }), proxyCompilador('POST', '/api/admin/usuarios/carga-masiva'));
 app.put('/api/admin/usuarios/:id', proxyCompilador('PUT', (req) => '/api/admin/usuarios/' + encodeURIComponent(req.params.id) + '?rol=' + encodeURIComponent(req.query.rol || 'USER')));
 app.delete('/api/admin/usuarios/:id', proxyCompilador('DELETE', (req) => '/api/admin/usuarios/' + encodeURIComponent(req.params.id)));
 app.delete('/api/admin/usuarios', proxyCompilador('DELETE', '/api/admin/usuarios'));

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CEP4Fun</title>
+    <link rel="stylesheet" href="/gamification/teacher.css">
+</head>
+<body>
+    <header>
+        <h1 data-text="title"></h1>
+        <nav>
+            <a href="/home.html" data-text="back"></a>
+            <a href="/gamification/teacher/export.csv" id="export" data-text="export" hidden></a>
+        </nav>
+    </header>
+    <main>
+        <p id="message" data-text="loading"></p>
+        <section id="report" hidden>
+            <p id="summary"></p>
+            <h2 data-text="students"></h2>
+            <input id="search" type="search">
+            <div class="scroll"><table id="students"></table></div>
+            <h2 data-text="events"></h2>
+            <div class="scroll"><table id="topics"></table></div>
+        </section>
+    </main>
+    <script src="/gamification/teacher-page.js"></script>
+</body>
+</html>

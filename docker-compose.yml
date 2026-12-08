@@ -106,12 +106,21 @@ services:
       COMPILADOR_URL: http://compilador:8080
       N8N_URL: http://n8n:5678
       KAFKA_BOOTSTRAP: kafka:9092
+      MONGO_URL: mongodb://mongo:27017
+      # Cuentas por defecto (smacly-web/accounts). Vacias: usuario "admin"/"professor" y contrasena al azar
+      ADMIN_USER: ${ADMIN_USER:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PROFESSOR_USER: ${PROFESSOR_USER:-}
+      PROFESSOR_EMAIL: ${PROFESSOR_EMAIL:-}
+      PROFESSOR_PASSWORD: ${PROFESSOR_PASSWORD:-}
     ports:
       - "3000:3000"
     depends_on:
       - compilador
       - n8n
       - kafka
+      - mongo
     restart: unless-stopped
 
 volumes:

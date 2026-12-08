@@ -80,5 +80,93 @@
         "profile": "👤 Mi perfil",
         "users": "👥 Usuarios",
         "home": "🏠 Inicio"
+    },
+    "gamification": {
+        "level": "Nivel",
+        "points": "puntos",
+        "next": "para {name}",
+        "maxLevel": "Nivel máximo",
+        "badges": "Insignias",
+        "fixes": "Errores corregidos",
+        "compiles": "Contratos compilados",
+        "newBadge": "Nueva insignia: {name}",
+        "newLevel": "¡Subes de nivel! Ahora eres {name}",
+        "levels": {
+            "beginner": "Principiante",
+            "apprentice": "Aprendiz",
+            "builder": "Constructor",
+            "auditor": "Auditor"
+        },
+        "groups": {
+            "milestone": "Hitos",
+            "quality": "Calidad",
+            "security": "Seguridad"
+        },
+        "badge": {
+            "first_compile": {
+                "name": "Primer contrato",
+                "description": "Compila tu primer contrato"
+            },
+            "first_fix": {
+                "name": "Primer arreglo",
+                "description": "Corrige tu primer aviso"
+            },
+            "compile_5": {
+                "name": "Productor",
+                "description": "Compila 5 contratos distintos"
+            },
+            "fix_10": {
+                "name": "Reparador",
+                "description": "Corrige 10 avisos"
+            },
+            "workspace_fix_5": {
+                "name": "Pulido",
+                "description": "5 correcciones en un mismo workspace"
+            },
+            "first_try_3": {
+                "name": "A la primera",
+                "description": "3 bloques bien a la primera"
+            },
+            "security_trio": {
+                "name": "Cazavulnerabilidades",
+                "description": "Arregla SCE007, SCE008 y SCE009"
+            },
+            "clean_contract": {
+                "name": "Contrato blindado",
+                "description": "Compila un contrato sin avisos de seguridad"
+            }
+        },
+        "teacher": {
+            "title": "Vista del profesor",
+            "back": "Volver",
+            "export": "Descargar CSV",
+            "loading": "Cargando…",
+            "students": "Alumnos",
+            "events": "Eventos que fallan",
+            "search": "Buscar alumno",
+            "summary": "{students} alumnos · {active} con actividad",
+            "forbidden": "Esta página es solo para profesores y administradores.",
+            "login": "Inicia sesión para ver esta página.",
+            "error": "No se han podido cargar los datos.",
+            "noStudents": "No hay alumnos asignados.",
+            "noEvents": "Todavía no hay avisos registrados.",
+            "columns": [
+                "Alumno",
+                "Profesor",
+                "Puntos",
+                "Nivel",
+                "Insignias",
+                "Correcciones",
+                "Compilaciones",
+                "Última actividad"
+            ],
+            "topicColumns": [
+                "Evento",
+                "Avisos",
+                "Corregidos",
+                "% corregido",
+                "Alumnos afectados"
+            ]
+        }
     }
 }
