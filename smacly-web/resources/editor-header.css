@@ -1,0 +1,263 @@
+/* Cabecera del editor (index.html). Todo va bajo #editorHeader para no afectar a otras paginas */
+
+#editorHeader {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) 160px;
+    grid-template-areas:
+        "logo bar   bar"
+        "logo title ."
+        "logo menu  .";
+    align-items: center;
+    column-gap: 12px;
+    padding: 0 14px 14px;
+}
+
+#editorHeader #logo {
+    grid-area: logo;
+    position: static;
+    width: 160px;
+    height: 160px;
+    margin: 0;
+    object-fit: contain;
+}
+
+/* Titulo y menu comparten columna central: quedan centrados entre si y en la pagina */
+#editorHeader h1#title {
+    grid-area: title;
+    margin: 4px 0 18px;
+    color: #000;
+    font: 700 clamp(1.35rem, 1.2vw + 1rem, 2.05rem)/1.15 'Saira', sans-serif;
+    text-align: center;
+}
+
+/* Barra de estado, arriba a la derecha: lila mas claro que la cabecera */
+
+#editorHeader .status-bar {
+    grid-area: bar;
+    justify-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 36px;
+    margin: 0 -14px 4px 0;
+    padding: 8px 22px;
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-width: 0 0 1px 1px;
+    border-radius: 0 0 0 18px;
+    background: #a9b1ee;
+    box-shadow: 0 4px 12px rgba(34, 43, 109, .18);
+    color: #121524;
+    font: 600 .9rem 'Saira', sans-serif;
+}
+
+#editorHeader .status-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 4px 14px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .35);
+}
+
+#editorHeader .points-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px 0 0;
+    border: 0;
+    background: none;
+    color: #121524;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+
+#editorHeader .points-value::after {
+    content: " pts";
+}
+
+#editorHeader .points-icon {
+    margin: 0;
+    color: #853008;
+}
+
+/* Elementos que anade el modulo de gamificacion junto al marcador */
+#editorHeader #gm-level {
+    order: 1;
+    padding: 3px 12px;
+    border: 1px solid #d9a62e;
+    background: #fff3d6;
+    color: #6b4a00;
+    font-size: .8rem;
+}
+
+#editorHeader #gm-warnings {
+    order: 2;
+    padding: 3px 9px;
+    border: 0;
+    background: rgba(255, 255, 255, .55);
+    color: #3b4070;
+}
+
+#editorHeader #gm-warnings.gm-has-warnings i {
+    color: #b45309;
+}
+
+/* Idioma: bandera del idioma al que se cambia (main.js lo indica en data-lang) */
+#editorHeader #toggle-lang-btn {
+    padding: 5px 12px 5px 42px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .35) no-repeat 11px center / 23px 15px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+#editorHeader #toggle-lang-btn[data-lang="es"] {
+    background-image: url("/resources/flag-es.svg");
+}
+
+#editorHeader #toggle-lang-btn[data-lang="en"] {
+    background-image: url("/resources/flag-gb.svg");
+}
+
+/* Registro de actividad como interruptor */
+#editorHeader .log-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+#editorHeader .log-toggle input[type="checkbox"] {
+    appearance: none;
+    position: relative;
+    width: 34px;
+    height: 18px;
+    margin: 0;
+    border-radius: 999px;
+    background: #5d659c;
+    cursor: pointer;
+}
+
+#editorHeader .log-toggle input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left .15s ease;
+}
+
+#editorHeader .log-toggle input[type="checkbox"]:checked {
+    background: #1f8a4c;
+}
+
+#editorHeader .log-toggle input[type="checkbox"]:checked::after {
+    left: 18px;
+}
+
+/* Boton de salida original de SmaCly */
+#editorHeader #salirSesion {
+    width: 38px;
+    height: 38px;
+    margin: 0;
+}
+
+#editorHeader .status-bar :is(#toggle-lang-btn, #gm-level, #gm-warnings):hover {
+    filter: brightness(1.06);
+}
+
+#editorHeader .status-bar :focus-visible {
+    outline: 2px solid #2236aa;
+    outline-offset: 2px;
+}
+
+/* Menu principal */
+
+#editorHeader #botonera {
+    grid-area: menu;
+    /* styles-smacly.css limita #botonera a 1400px: sin esto se descentra en pantallas anchas */
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+#editorHeader .editor-menu-btn {
+    min-width: 155px;
+    min-height: 48px;
+    padding: 11px 18px;
+    border-radius: 18px;
+}
+
+#editorHeader .editor-menu-btn:hover {
+    transform: translateY(-2px);
+}
+
+#editorHeader .editor-menu-opciones {
+    top: calc(100% + 4px);
+}
+
+/* Los avisos emergentes no tapan la barra de estado */
+#toast-container.toast-top-right {
+    top: 64px;
+}
+
+@media (max-width: 900px) {
+    #editorHeader {
+        grid-template-columns: 64px minmax(0, 1fr) 64px;
+        grid-template-areas:
+            "bar  bar   bar"
+            "logo title ."
+            "menu menu  menu";
+        row-gap: 6px;
+    }
+
+    #editorHeader #logo {
+        width: 64px;
+        height: 64px;
+        margin: 0;
+    }
+
+    #editorHeader h1#title {
+        margin: 0;
+    }
+
+    #editorHeader .editor-menu-btn {
+        min-width: 0;
+        min-height: 40px;
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 560px) {
+    #editorHeader .status-bar {
+        justify-self: stretch;
+        justify-content: center;
+        gap: 14px;
+        padding: 8px;
+        margin: 0 -14px;
+        border-radius: 0;
+    }
+
+    /* Queda solo el interruptor; el texto sigue disponible para lectores de pantalla */
+    #editorHeader .log-toggle__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
