@@ -165,12 +165,29 @@ function prg003_prg004_Listener(e) {
 }
 
 //********* SCE00X */
+// Contenido del propio bloque. getChildren() incluye tambien el bloque siguiente, y con el
+// un require de la funcion de debajo contaba como si fuera de esta
+function blocksInside(block) {
+    var inside = [];
+    block.inputList.forEach(function (input) {
+        var child = input.connection && input.connection.targetBlock();
+        if (child) inside = inside.concat(child.getDescendants(false));
+    });
+    return inside;
+}
+
 function clauseHasModifiers(block) {
-    if ((checkInputListHasName(block, "modifiers") && existsBlockChildArray(block, ["block_inputmodifier"]) && findParentByType(block, "modifier"))
-        || existsBlockChildArray(block, ["restriction_clause", "restriction_clausecomment"])) {
-        return true;
-    }
-    return false;
+    var inside = blocksInside(block);
+    var has = function (types) { return inside.some(function (child) { return types.indexOf(child.type) >= 0; }); };
+    return Boolean((checkInputListHasName(block, "modifiers") && has(["block_inputmodifier"]) && findParentByType(block, "modifier"))
+        || has(["restriction_clause", "restriction_clausecomment"]));
+}
+
+function clauseUsesSender(block) {
+    return blocksInside(block).some(function (child) {
+        return (child.type === "msgvariables" || child.type === "personalized_inputexpression")
+            && (fieldHasValue(child.inputList, "msg.sender") || fieldHasValue(child.inputList, "msg.transfer"));
+    });
 }
 
 function sce002Listener(e) {
@@ -184,14 +201,10 @@ function sce002Listener(e) {
 
         if (block.type == "clause") {
             // Check if it has a msg.sender | msg.transfer expression
-            if (existsBlockChild(block, "msgvariables", "msg.sender")
-                || existsBlockChild(block, "personalized_inputexpression", "msg.sender")
-                || existsBlockChild(block, "personalized_inputexpression", "msg.transfer")
-                || existsBlockChild(block, "msgvariables", "msg.transfer")) {
+            if (clauseUsesSender(block)) {
                 var logEvento = new LogEventSce002(block);
 
-                if ((checkInputListHasName(block, "modifiers") && existsBlockChildArray(block, ["block_inputmodifier"]) && findParentByType(block, "modifier"))
-                    || existsBlockChildArray(block, ["restriction_clause", "restriction_clausecomment"])) {
+                if (clauseHasModifiers(block)) {
                     logEvento.State = 0;
                 }
                 sendPostSce002(logEvento);
@@ -203,8 +216,7 @@ function sce002Listener(e) {
 
             if (existsFieldInsideChildrenBlockByValue(block, "msg.sender") || existsFieldInsideChildrenBlockByValue(block, "msg.transfer")) {
                 var logEvento = new LogEventSce002(parent);
-                if ((checkInputListHasName(parent, "modifiers") && existsBlockChildArray(parent, ["block_inputmodifier"]) && findParentByType(parent, "modifier"))
-                    || existsBlockChildArray(parent, ["restriction_clause", "restriction_clausecomment"])) {
+                if (clauseHasModifiers(parent)) {
                     logEvento.State = 0;
                 }
 
@@ -217,8 +229,7 @@ function sce002Listener(e) {
                 if (parent == null) return;
 
                 var logEvento = new LogEventSce002(parent);
-                if ((checkInputListHasName(parent, "modifiers") && existsBlockChildArray(parent, ["block_inputmodifier"]) && findParentByType(parent, "modifier") != null)
-                    || existsBlockChildArray(parent, ["restriction_clause", "restriction_clausecomment"])) {
+                if (clauseHasModifiers(parent)) {
                     logEvento.State = 0;
                 }
                 sendPostSce002(logEvento);

@@ -81,6 +81,8 @@
             })
             .then(function (data) {
                 warnings = data;
+                // Para que cep4fun/reevaluate.js revise tambien los avisos de sesiones anteriores
+                window.gmPendingWarnings = data;
                 render();
             })
             .catch(function (error) { console.log("Pending warnings not available: " + error.message); });

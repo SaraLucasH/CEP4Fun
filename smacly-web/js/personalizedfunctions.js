@@ -22,4 +22,5 @@ function registrarListenersCep4fun() {
   workspace.addChangeListener(sce006Listener);
   workspace.addChangeListener(securityListener);
   workspace.addChangeListener(structureListener);
+  workspace.addChangeListener(reevaluationListener);
 }
