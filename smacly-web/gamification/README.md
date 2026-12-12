@@ -84,6 +84,7 @@ Detalles:
 
 - NTD005–007 y SCE007–009 analizan el código Solidity de funciones, modificadores, constructor, `receive` y `fallback`. Los bloques desactivados no se evalúan.
 - SYE002/3/4 ignoran los bloques que conservan su nombre por defecto hasta que se editan.
+- Los avisos emergentes que llegan en los 10 s siguientes a una carga desde XML se agrupan en uno solo ("Se han encontrado N avisos…"), que al pulsarlo abre el panel de pendientes. Si llega uno solo, se muestra tal cual.
 - NTD001 no evalúa `mapping` ni arrays, que no necesitan valor inicial.
 - Las penalizaciones y correcciones puntúan al momento; el premio por acertar a la primera, unos 12 s después y solo si el bloque no tiene avisos abiertos (ver Retención).
 

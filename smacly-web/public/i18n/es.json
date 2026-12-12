@@ -44,6 +44,7 @@
         "copyright": "Todos los derechos reservados"
     },
     "toasts": {
+        "loadedWarnings": "Se han encontrado {count} avisos en los bloques cargados. Pulsa aquí para verlos.",
         "dep001_deprecatedCompiler": "La versión del compilador está obsoleta. Usa una superior a la 0.5.0.",
         "ntd001_varWithoutValue": "La variable \"{name}\" no tiene un valor asignado. Por favor, asígnale uno.",
         "ntd002_tooManyPublicFunctions": "Hay más de 4 funciones públicas. Revisa si realmente deben ser públicas.",

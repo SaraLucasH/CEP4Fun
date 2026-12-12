@@ -44,6 +44,7 @@
         "copyright": "All rights reserved"
     },
     "toasts": {
+        "loadedWarnings": "{count} warnings were found in the loaded blocks. Click here to see them.",
         "dep001_deprecatedCompiler": "Compiler version is deprecated! Please use one greater than 0.5.0.",
         "ntd001_varWithoutValue": "Var expression \"{name}\" does not have a value assigned. Please, assign a value to it.",
         "ntd002_tooManyPublicFunctions": "More than 4 public functions. Please, review if they should be public.",

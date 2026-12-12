@@ -35,18 +35,24 @@ toastr.options = {
 }
 
 // Escuchar por el evento 'mensaje' emitido por el servidor
+function showToast(data) {
+    const translatedMessage = translate(data.message, data.params);
+    if (data.type == 'Warning') {
+        toastr.warning(translatedMessage);
+    } else if (data.type == 'Info') {
+        toastr.info(translatedMessage);
+    } else if (data.type == 'Error') {
+        toastr.error(translatedMessage);
+    }
+    else {
+        toastr.success(translatedMessage);
+    }
+}
+
 socket.on('Toasts', function (data) {
     if (data.type && data.message) {
-        const translatedMessage = translate(data.message, data.params);
-        if (data.type == 'Warning') {
-            toastr.warning(translatedMessage);
-        } else if (data.type == 'Info') {
-            toastr.info(translatedMessage);
-        } else if (data.type == 'Error') {
-            toastr.error(translatedMessage);
-        }
-        else {
-            toastr.success(translatedMessage);
-        }
+        // Al cargar bloques desde XML los avisos se agrupan en uno (js/cep4fun/evaluateOnLoad.js)
+        if (window.holdLoadToast && window.holdLoadToast(data, showToast)) return;
+        showToast(data);
     }
 });

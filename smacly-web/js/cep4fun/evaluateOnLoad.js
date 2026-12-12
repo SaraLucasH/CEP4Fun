@@ -34,7 +34,43 @@
         });
     }
 
+    // Cargar un contrato con muchos avisos no debe llenar la pantalla de avisos emergentes: los que
+    // llegan justo despues de cargar se agrupan en uno. Los paneles de pendientes siguen listandolos
+    var HOLD_MS = 10000;   // tiempo maximo tras cargar durante el que se agrupan
+    var QUIET_MS = 2500;   // sin nuevos avisos durante este tiempo, se muestra el resumen
+    var holdUntil = 0;
+    var held = [];
+    var quietTimer = null;
+    var show = null;
+
+    function flush() {
+        quietTimer = null;
+        var toasts = held;
+        held = [];
+        if (toasts.length === 1 && show) {
+            show(toasts[0]);
+        } else if (toasts.length > 1) {
+            toastr.warning(translate("toasts.loadedWarnings", { count: toasts.length }), "", {
+                onclick: function () {
+                    var panel = document.getElementById("gm-warnings");
+                    if (panel) panel.click();
+                }
+            });
+        }
+    }
+
+    // Devuelve true si el aviso se queda retenido para el resumen
+    window.holdLoadToast = function (data, showToast) {
+        if (Date.now() > holdUntil) return false;
+        show = showToast;
+        held.push(data);
+        clearTimeout(quietTimer);
+        quietTimer = setTimeout(flush, QUIET_MS);
+        return true;
+    };
+
     function schedule() {
+        holdUntil = Date.now() + HOLD_MS;
         clearTimeout(timer);
         timer = setTimeout(evaluateLoaded, DEBOUNCE_MS);
     }
