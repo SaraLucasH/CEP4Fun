@@ -3,7 +3,8 @@
 (function (global) {
     var DEBOUNCE_MS = 2500;
 
-    // mapping_property queda fuera: Solidity no permite asignar valor a un mapping
+    // mapping_property queda fuera: Solidity no permite asignar valor a un mapping. Un array
+    // (arraydimension) tampoco necesita valor inicial
     var VARIABLE_BLOCKS = ["number_property", "text_property", "byte_property", "identifier_property",
         "boolean_property", "address_property", "number_shortproperty", "text_shortproperty",
         "byte_shortproperty", "identifier_shortproperty", "boolean_shortproperty", "address_shortproperty"];
@@ -53,7 +54,9 @@
             var container = ancestors.find(function (a) { return CONTAINER_BLOCKS.indexOf(a.type) >= 0; });
             if (!container) return;
 
-            var hasValue = block.getInputTargetBlock("valueproperty") !== null || assignedInConstructor(container, name);
+            var hasValue = block.getInputTargetBlock("valueproperty") !== null
+                || (block.getInput("arraydimension") && block.getInputTargetBlock("arraydimension") !== null)
+                || assignedInConstructor(container, name);
             var state = hasValue ? 0 : 1;
             var key = idSession + "|" + block.id;
             if (variableStates[key] === state) return;
